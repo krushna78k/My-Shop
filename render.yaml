@@ -1,0 +1,26 @@
+services:
+  # 1) The Java Spring Boot Backend Service
+  - type: web
+    name: shoperp-backend
+    env: docker
+    dockerContext: build
+    dockerfilePath: ./backend/Dockerfile
+    plan: free
+    healthCheckPath: /api/products
+    envVars:
+      - key: PORT
+        value: 8080
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+
+  # 2) The React Frontend Service
+  - type: web
+    name: shoperp-frontend
+    env: static
+    buildCommand: cd frontend && npm install && npm run build
+    staticPublishPath: ./frontend/dist
+    plan: free
+    envVars:
+      - key: VITE_API_URL
+        value: https://shoperp-backend.onrender.com
+        # You can manually change this on Render if the backend gets a different URL
